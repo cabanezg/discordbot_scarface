@@ -1,7 +1,23 @@
 import os
+import threading
+from http.server import HTTPServer, BaseHTTPRequestHandler
 import discord
 from discord.ext import commands
 from gemini import gemini_search
+
+class PingHandler(BaseHTTPRequestHandler):
+    def do_GET(self):
+        self.send_response(200)
+        self.end_headers()
+        self.wfile.write(b"Bot online")
+    def log_message(self, format, *args):
+        pass
+
+def run_server():
+    server = HTTPServer(("0.0.0.0", int(os.getenv("PORT", 8080))), PingHandler)
+    server.serve_forever()
+
+threading.Thread(target=run_server, daemon=True).start()
 
 bot = commands.Bot(intents=discord.Intents.all(), command_prefix="!")
 
