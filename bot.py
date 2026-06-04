@@ -1,4 +1,5 @@
 import os
+import asyncio
 import threading
 from http.server import HTTPServer, BaseHTTPRequestHandler
 import discord
@@ -29,7 +30,8 @@ async def on_ready():
 @bot.tree.command()
 async def gemini(interaction: discord.Interaction, query: str):
     await interaction.response.defer()
-    answer = gemini_search(query)
+    loop = asyncio.get_event_loop()
+    answer = await loop.run_in_executor(None, gemini_search, query)
     if answer:
         await interaction.followup.send(f"# Gemini answer to `{query}`\n{answer}")
     else:
